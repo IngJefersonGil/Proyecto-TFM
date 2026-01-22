@@ -1,0 +1,8 @@
+services:
+  framework:
+    build:
+      context: .
+      dockerfile: docker/Dockerfile
+    container_name: iot_framework
+    volumes:
+      - ./src:/app/src
