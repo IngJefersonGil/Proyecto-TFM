@@ -13,6 +13,8 @@ def main():
     alerts = AlertManager()
 
     collector.start()
+    print("[MAIN] Traffic data collected")
+
     detector.analyze()
     alerts.send_alert("Framework initialized correctly")
 
