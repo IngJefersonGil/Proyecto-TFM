@@ -15,22 +15,24 @@ def main():
     collector.start()
     print("[MAIN] Traffic data collected")
 
-    # 2. Detección de anomalías (AHORA sí con datos)
+    # 2. Detección de anomalías (ahora devuelve severidad o None)
     detector = AnomalyDetector(collector.captured_packets)
-    anomaly_detected = detector.analyze()
+    severity = detector.analyze()
 
-    if anomaly_detected:
+    if severity:
         print("[MAIN] Anomalous behavior detected")
+        alerts.send_alert(
+            message="Anomalous IoT traffic behavior detected",
+            severity=severity
+        )
     else:
         print("[MAIN] Traffic behavior normal")
 
-    # 3. Alerta informativa
-    alerts.send_alert("Framework initialized correctly")
-
-    # 4. Framework en ejecución
+    # 3. Framework en ejecución
     engine.run()
 
 
 if __name__ == "__main__":
     main()
+
 

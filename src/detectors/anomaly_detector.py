@@ -1,32 +1,20 @@
-from collections import Counter
-
-
 class AnomalyDetector:
-    def __init__(self, packet_data):
-        self.packet_data = packet_data
+    def __init__(self, packets, max_packets=30):
+        self.packets = packets
+        self.max_packets = max_packets
 
     def analyze(self):
-        if not self.packet_data:
+        if not self.packets:
             print("[DETECTOR] No traffic data to analyze")
             return False
 
-        destinations = [p["dst"] for p in self.packet_data]
-        protocols = [p["proto"] for p in self.packet_data]
+        packet_count = len(self.packets)
+        print(f"[DETECTOR] Packet count: {packet_count}")
 
-        dst_count = len(set(destinations))
-        proto_count = Counter(protocols)
-
-        print(f"[DETECTOR] Unique destinations: {dst_count}")
-        print(f"[DETECTOR] Protocol usage: {dict(proto_count)}")
-
-        # Simple baseline rules
-        if dst_count > 5:
-            print("[DETECTOR][ALERT] High number of destination IPs detected")
-            return True
-
-        if len(proto_count) > 2:
-            print("[DETECTOR][ALERT] Unexpected protocol diversity detected")
-            return True
+        if packet_count > self.max_packets:
+            print("[DETECTOR] High traffic volume detected")
+            return "HIGH"
 
         print("[DETECTOR] Traffic behavior within normal baseline")
-        return False
+        return None
+
