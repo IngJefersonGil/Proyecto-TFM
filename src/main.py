@@ -9,17 +9,28 @@ def main():
 
     engine = FrameworkEngine()
     collector = TrafficCollector()
-    detector = AnomalyDetector()
     alerts = AlertManager()
 
+    # 1. Captura de tráfico
     collector.start()
     print("[MAIN] Traffic data collected")
 
-    detector.analyze()
+    # 2. Detección de anomalías (AHORA sí con datos)
+    detector = AnomalyDetector(collector.captured_packets)
+    anomaly_detected = detector.analyze()
+
+    if anomaly_detected:
+        print("[MAIN] Anomalous behavior detected")
+    else:
+        print("[MAIN] Traffic behavior normal")
+
+    # 3. Alerta informativa
     alerts.send_alert("Framework initialized correctly")
 
+    # 4. Framework en ejecución
     engine.run()
 
 
 if __name__ == "__main__":
     main()
+
