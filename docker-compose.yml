@@ -5,5 +5,5 @@ services:
       dockerfile: docker/Dockerfile
     container_name: iot_framework
     volumes:
-      - ./src:/app/src
+      - ./data:/app/data
     network_mode: host

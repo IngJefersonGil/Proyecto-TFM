@@ -2,3 +2,5 @@ __pycache__/
 *.pyc
 .env
 .vscode/
+# Persistencia local de alertas
+data/*.json

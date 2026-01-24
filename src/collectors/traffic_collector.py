@@ -2,7 +2,7 @@ from scapy.all import sniff, IP
 
 
 class TrafficCollector:
-    def __init__(self, packet_limit=10):
+    def __init__(self, packet_limit=100):
         self.packet_limit = packet_limit
         self.captured_packets = []
 
