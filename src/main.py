@@ -3,25 +3,36 @@ from collectors.traffic_collector import TrafficCollector
 from detectors.anomaly_detector import AnomalyDetector
 from alerts.alert_manager import AlertManager
 
+from simulator.samsung_iot_simulator import SamsungIoTSimulator #Para simular trafico con comportamiento IoT Samsung
+
+
+USE_SIMULATOR = False  # Cambiar a True para usar el simulador de IoT
+
 
 def main():
     print("IoT Anomaly Security Framework - starting")
 
     engine = FrameworkEngine()
-    collector = TrafficCollector()
     alerts = AlertManager()
 
-    # 1. Captura de tráfico
-    collector.start()
+    # 1. Obtención de tráfico
+    if USE_SIMULATOR:
+        print("[MAIN] Using Samsung IoT Simulator")
+        simulator = SamsungIoTSimulator()
+        packets = simulator.generate_bot_traffic()
+    else:
+        collector = TrafficCollector()
+        collector.start()
+        packets = collector.captured_packets
+
     print("[MAIN] Traffic data collected")
 
     # 2. Detección de anomalías
-    detector = AnomalyDetector(collector.captured_packets)
+    detector = AnomalyDetector(packets)
     severity = detector.analyze()
 
     if severity:
         print("[MAIN] Anomalous behavior detected")
-
         alerts.send_alert(
             message=f"Anomalous IoT traffic detected (severity={severity})",
             severity=severity
