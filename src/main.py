@@ -2,11 +2,12 @@ from core.engine import FrameworkEngine
 from collectors.traffic_collector import TrafficCollector
 from detectors.anomaly_detector import AnomalyDetector
 from alerts.alert_manager import AlertManager
+from config.settings import USE_SIMULATOR
 
-from simulator.samsung_iot_simulator import SamsungIoTSimulator #Para simular trafico con comportamiento IoT Samsung
 
+if USE_SIMULATOR:
+    from simulator.samsung_iot_simulator import SamsungIoTSimulator #Para simular trafico con comportamiento IoT Samsung
 
-USE_SIMULATOR = False  # Cambiar a True para usar el simulador de IoT
 
 
 def main():
@@ -21,6 +22,7 @@ def main():
         simulator = SamsungIoTSimulator()
         packets = simulator.generate_bot_traffic()
     else:
+        print("[MAIN] Capturing real network traffic")
         collector = TrafficCollector()
         collector.start()
         packets = collector.captured_packets
