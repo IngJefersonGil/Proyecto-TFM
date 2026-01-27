@@ -1,0 +1,198 @@
+# IoT Security Framework Configuration
+# Production-ready configuration for Samsung IoT device protection
+
+framework:
+  name: "Samsung IoT Botnet Security Framework"
+  version: "2.0.0"
+  log_level: "INFO"  # DEBUG, INFO, WARNING, ERROR, CRITICAL
+  description: "Advanced framework for detecting and mitigating IoT botnet threats"
+
+# Data Collection Configuration
+collectors:
+  - name: "TrafficCollector"
+    enabled: true
+    config:
+      device_id: "samsung-tv-001"
+      interface: "eth0"
+      packet_limit: 100
+      timeout: 10
+      use_simulator: true  # Set to false for real network capture
+      suspicious_ports:
+        - 23     # Telnet
+        - 2323   # Telnet alt
+        - 5555   # Android Debug Bridge
+        - 7547   # TR-069
+        - 8080   # HTTP alt
+        - 8081   # HTTP alt
+
+# Threat Detection Configuration
+detectors:
+  - name: "AnomalyDetector"
+    enabled: true
+    config:
+      max_packets: 50
+      max_unique_destinations: 20
+      max_unique_ports: 15
+      suspicious_ports: [23, 2323, 5555, 7547, 8080, 8081]
+      protocol_whitelist: ["TCP", "UDP", "ICMP"]
+      threshold: 0.7
+      version: "2.0.0"
+  
+  # Add more detectors here as you develop them
+  # - name: "MiraiDetector"
+  #   enabled: true
+  #   config:
+  #     signature_db: "data/mirai_signatures.json"
+  #     threshold: 0.8
+
+# Risk Engine Configuration
+risk_engine:
+  # Detector weights (higher = more impact on risk score)
+  detector_weights:
+    AnomalyDetector: 1.0
+    MiraiDetector: 1.5
+    BotnetPatternDetector: 1.3
+    TrafficVolumeDetector: 0.8
+  
+  # Risk level thresholds (0.0 - 1.0 scale)
+  risk_thresholds:
+    low: 0.2       # 20% normalized score
+    medium: 0.4    # 40% normalized score
+    high: 0.6      # 60% normalized score
+    critical: 0.8  # 80% normalized score
+  
+  # Contextual analysis features
+  enable_temporal_context: true      # Time-of-day risk adjustment
+  enable_geographic_context: false   # Geographic risk factors
+  enable_historical_context: true    # Device history analysis
+  
+  # Historical data retention
+  history_window_hours: 24  # Keep 24 hours of history
+
+# Alert Management Configuration
+alerts:
+  enabled: true
+  
+  # Alert channels (enable/disable as needed)
+  channels:
+    console:
+      enabled: true
+      min_severity: "LOW"  # Show all alerts
+    
+    # Email alerts (configure when ready)
+    # email:
+    #   enabled: false
+    #   smtp_server: "smtp.gmail.com"
+    #   smtp_port: 587
+    #   sender: "alerts@company.com"
+    #   recipients:
+    #     - "security@company.com"
+    #     - "admin@company.com"
+    #   min_severity: "MEDIUM"
+    
+    # Slack alerts (configure when ready)
+    # slack:
+    #   enabled: false
+    #   webhook_url: "https://hooks.slack.com/services/YOUR/WEBHOOK/URL"
+    #   channel: "#security-alerts"
+    #   min_severity: "HIGH"
+  
+  # Severity-based routing
+  severity_routing:
+    CRITICAL: ["console", "email", "slack", "sms"]
+    HIGH: ["console", "email", "slack"]
+    MEDIUM: ["console", "email"]
+    LOW: ["console"]
+
+# Data Persistence Configuration
+storage:
+  enabled: true
+  backend: "json"  # Options: json, postgresql, mongodb
+  
+  # JSON storage (simple file-based)
+  json:
+    data_dir: "data/storage"
+    max_file_size_mb: 100
+  
+  # PostgreSQL (enterprise option)
+  # postgresql:
+  #   host: "localhost"
+  #   port: 5432
+  #   database: "iot_security"
+  #   username: "iot_user"
+  #   password: "secure_password"
+  
+  # Data retention policies
+  retention:
+    raw_data_days: 30        # Keep raw packets for 30 days
+    aggregated_data_days: 365  # Keep summaries for 1 year
+    risk_scores_days: 180    # Keep risk scores for 6 months
+
+# Plugin System Configuration
+plugins:
+  enabled: true
+  plugin_dirs:
+    - "plugins/detectors"
+    - "plugins/collectors"
+    - "plugins/analyzers"
+  
+  # Auto-discovery (scan directories for plugins)
+  auto_discover: true
+
+# Monitoring Configuration
+monitoring:
+  # Continuous monitoring settings
+  default_interval_seconds: 60  # Check every 60 seconds
+  max_cycles: null  # null = infinite, or set a number
+  
+  # Performance monitoring
+  enable_performance_metrics: true
+  metrics_interval_seconds: 300  # Report every 5 minutes
+
+# Security Configuration
+security:
+  # API security (if exposing as service)
+  require_authentication: false
+  api_key: null
+  
+  # Rate limiting
+  enable_rate_limiting: false
+  max_requests_per_minute: 100
+
+# Advanced Features
+advanced:
+  # Machine learning features (future)
+  enable_ml_models: false
+  model_update_interval_hours: 24
+  
+  # Threat intelligence integration (future)
+  enable_threat_intel: false
+  threat_intel_sources: []
+  
+  # Forensics
+  enable_packet_capture: false  # Save suspicious packets
+  pcap_storage_dir: "data/forensics"
+
+# Samsung IoT Specific Configuration
+samsung_iot:
+  # Device types to monitor
+  device_types:
+    - "smart-tv"
+    - "refrigerator"
+    - "washing-machine"
+    - "air-conditioner"
+  
+  # Known good behaviors (baseline)
+  baseline_traffic:
+    max_connections_per_hour: 100
+    allowed_domains:
+      - "samsungcloudsolution.com"
+      - "samsungcloud.com"
+      - "samsungosp.com"
+    
+  # Samsung-specific vulnerabilities
+  known_vulnerabilities:
+    - id: "CVE-2023-XXXX"
+      description: "Samsung Smart TV Remote Code Execution"
+      severity: "HIGH"
+      affected_models: ["UE55*", "UE65*"]
