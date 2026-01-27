@@ -7,16 +7,16 @@ class AlertManager:
     def __init__(self):
         self.storage = AlertStorage()
 
-    def send_alert(self, message, severity="LOW"):
-        timestamp = datetime.now(timezone.utc).isoformat()
+    def send_alert(self, message, severity, device_id=None):
 
         alert = {
-            "timestamp": timestamp,
+            "timestamp": datetime.now(timezone.utc).isoformat(),
             "severity": severity,
-            "message": message
+            "message": message,
+            "device_id": device_id
         }
 
-        print(f"[ALERT][{severity}] {timestamp} - {message}")
+        print(f"[ALERT][{severity}] {alert['timestamp']} - {message}")
 
         self.storage.save(alert)
 
