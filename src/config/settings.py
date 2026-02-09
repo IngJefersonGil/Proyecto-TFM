@@ -1,3 +1,3 @@
 # True  → usar simulador Samsung IoT
 # False → capturar tráfico real de red
-USE_SIMULATOR = True
+USE_SIMULATOR = False
