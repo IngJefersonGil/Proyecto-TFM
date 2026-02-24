@@ -23,20 +23,11 @@ RUN pip install --no-cache-dir -r requirements.txt
 # Copiar código principal
 COPY src/ ./src/
 
-# Copiar plugins (están en la raíz)
-COPY plugins/ ./plugins/
-
-# Persistencia
-RUN mkdir -p /app/data/storage \
-    /app/data/logs \
-    /app/data/forensics
-
 # Usuario no-root
 RUN useradd -m -u 1000 framework && \
+    mkdir -p /app/logs && \
     chown -R framework:framework /app
 USER framework
 
 # Comando de arranque
 CMD ["python", "-m", "src.main"]
-
-

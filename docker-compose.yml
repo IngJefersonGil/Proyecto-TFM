@@ -1,5 +1,5 @@
 # Docker Compose para IoT Security Framework
-# Versión refactorizada con soporte completo
+# Versión refactorizada standalone
 
 version: '3.8'
 
@@ -19,34 +19,12 @@ services:
       - LOG_LEVEL=INFO
       - PYTHONUNBUFFERED=1
     
-    # Volúmenes para persistencia de datos
+    # Volúmenes para logs
     volumes:
-      # Configuración (puedes editarla en host)
-      - ./config:/app/config:ro
-      
-      # Datos persistentes
-      - framework-data:/app/data
-      
-      # Logs
       - ./logs:/app/logs
-      
-      # Si quieres desarrollo en caliente
-      # - ./src:/app/src:ro
-      # - ./plugins:/app/plugins:ro
     
     # Networking (si necesitas captura real de red)
     network_mode: bridge
-    # Para captura real, usa: network_mode: host
-    
-    # Recursos límite (opcional)
-    deploy:
-      resources:
-        limits:
-          cpus: '2.0'
-          memory: 1G
-        reservations:
-          cpus: '0.5'
-          memory: 256M
     
     # Restart policy
     restart: unless-stopped
@@ -58,65 +36,3 @@ services:
         max-size: "10m"
         max-file: "3"
 
-  # Base de datos PostgreSQL (opcional - para persistencia avanzada)
-  postgres:
-    image: postgres:15-alpine
-    container_name: iot-framework-db
-    environment:
-      POSTGRES_DB: iot_security
-      POSTGRES_USER: iot_user
-      POSTGRES_PASSWORD: secure_password_change_me
-    volumes:
-      - postgres-data:/var/lib/postgresql/data
-    ports:
-      - "5432:5432"
-    restart: unless-stopped
-    # Descomentar si quieres usar PostgreSQL
-    profiles:
-      - with-db
-
-  # Redis (opcional - para cache y estado distribuido)
-  redis:
-    image: redis:7-alpine
-    container_name: iot-framework-cache
-    command: redis-server --appendonly yes
-    volumes:
-      - redis-data:/data
-    ports:
-      - "6379:6379"
-    restart: unless-stopped
-    # Descomentar si quieres usar Redis
-    profiles:
-      - with-cache
-
-  # Grafana (opcional - para visualización)
-  grafana:
-    image: grafana/grafana:latest
-    container_name: iot-framework-dashboard
-    environment:
-      - GF_SECURITY_ADMIN_PASSWORD=admin
-      - GF_INSTALL_PLUGINS=grafana-clock-panel
-    volumes:
-      - grafana-data:/var/lib/grafana
-    ports:
-      - "3000:3000"
-    restart: unless-stopped
-    profiles:
-      - with-monitoring
-
-# Volúmenes nombrados para persistencia
-volumes:
-  framework-data:
-    driver: local
-  postgres-data:
-    driver: local
-  redis-data:
-    driver: local
-  grafana-data:
-    driver: local
-
-# Red personalizada (opcional)
-networks:
-  default:
-    name: iot-security-network
-    driver: bridge

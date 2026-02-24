@@ -5,13 +5,13 @@ Samsung IoT Device Protection System
 import sys
 from pathlib import Path
 
-from .framework import IoTSecurityFramework
-from .collectors.traffic_collector import TrafficCollector
-from .detectors.anomaly_detector import AnomalyDetector
+from src.framework import IoTSecurityFramework
+from src.collectors.traffic_collector import TrafficCollector
+from src.detectors.anomaly_detector import AnomalyDetector
 
 
 # Configuration
-USE_SIMULATOR = True  # Set to False for real network capture
+USE_SIMULATOR = False  # Set to False for real network capture
 DEVICE_ID = "samsung-tv-001"
 
 
@@ -76,7 +76,7 @@ def setup_collectors(framework: IoTSecurityFramework, device_id: str):
     
     # If using simulator, setup simulated data
     if USE_SIMULATOR:
-        from .simulator.samsung_iot_simulator import SamsungIoTSimulator
+        from src.simulator.samsung_iot_simulator import SamsungIoTSimulator
         
         print("[SETUP] Initializing Samsung IoT Simulator...")
         simulator = SamsungIoTSimulator(device_id=device_id)
